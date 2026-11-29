@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { File } from 'expo-file-system';
 
 export type VoiceNote = {
   id: string;
@@ -12,6 +13,8 @@ export type VoiceNote = {
 type VoiceNotesType = {
   notes: VoiceNote[];
   addNote: (uri: string, durationMillis: number) => Promise<void>;
+  renameNote: (id: string, name: string) => Promise<void>;
+  deleteNote: (id: string) => Promise<void>;
 };
 
 const VoiceNotesContext = createContext<VoiceNotesType>({} as VoiceNotesType);
@@ -44,8 +47,28 @@ export function VoiceNotesProvider({ children }: { children: ReactNode }) {
     await saveNotes([newNote, ...notes]);
   }
 
+  async function renameNote(id: string, name: string) {
+    const updated = notes.map((n) => (n.id === id ? { ...n, name: name.trim() } : n));
+    await saveNotes(updated);
+  }
+
+  async function deleteNote(id: string) {
+    const note = notes.find((n) => n.id === id);
+
+    // delete the audio file from the phone as well
+    if (note) {
+      try {
+        new File(note.uri).delete();
+      } catch (error) {
+        console.log('Could not delete the file', error);
+      }
+    }
+
+    await saveNotes(notes.filter((n) => n.id !== id));
+  }
+
   return (
-    <VoiceNotesContext.Provider value={{ notes, addNote }}>
+    <VoiceNotesContext.Provider value={{ notes, addNote, renameNote, deleteNote }}>
       {children}
     </VoiceNotesContext.Provider>
   );
