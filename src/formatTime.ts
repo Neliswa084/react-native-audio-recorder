@@ -1,6 +1,6 @@
 export function formatTime(ms: number) {
-  const total = Math.floor(ms / 1000);
-  const minutes = Math.floor(total / 60);
-  const seconds = total % 60;
-  return minutes + ':' + (seconds < 10 ? '0' : '') + seconds;
+  const seconds = Math.floor(ms / 1000);
+  const minutes = Math.floor(seconds / 60);
+  const rest = seconds % 60;
+  return minutes + ':' + (rest < 10 ? '0' + rest : rest);
 }

@@ -20,7 +20,6 @@ export const useVoiceNotes = () => useContext(VoiceNotesContext);
 export function VoiceNotesProvider({ children }: { children: ReactNode }) {
   const [notes, setNotes] = useState<VoiceNote[]>([]);
 
-  // when the app opens, load the saved voice notes
   useEffect(() => {
     async function loadNotes() {
       const saved = await AsyncStorage.getItem('voice_notes');
@@ -29,19 +28,18 @@ export function VoiceNotesProvider({ children }: { children: ReactNode }) {
     loadNotes();
   }, []);
 
-  // saves the list in state and in AsyncStorage
   async function saveNotes(list: VoiceNote[]) {
     setNotes(list);
     await AsyncStorage.setItem('voice_notes', JSON.stringify(list));
   }
 
   async function addNote(uri: string, durationMillis: number) {
-    const newNote: VoiceNote = {
+    const newNote = {
       id: Date.now().toString(),
       name: 'Voice note ' + (notes.length + 1),
-      uri,
+      uri: uri,
       dateAdded: new Date().toISOString(),
-      durationMillis,
+      durationMillis: durationMillis,
     };
     await saveNotes([newNote, ...notes]);
   }
