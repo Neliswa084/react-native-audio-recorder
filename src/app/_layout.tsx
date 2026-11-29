@@ -1,5 +1,10 @@
-import { Stack } from "expo-router";
+import { Stack } from 'expo-router';
+import { VoiceNotesProvider } from '../context/VoiceNotesContext';
 
 export default function RootLayout() {
-  return <Stack />;
+  return (
+    <VoiceNotesProvider>
+      <Stack screenOptions={{ headerShown: false }} />
+    </VoiceNotesProvider>
+  );
 }
