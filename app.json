@@ -33,7 +33,12 @@
           "imageWidth": 76
         }
       ],
-      "expo-audio"
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Voice Notes needs the microphone to record your voice notes."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
